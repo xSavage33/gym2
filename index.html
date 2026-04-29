@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan Semanal - Recomposicion Corporal</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface2: #181818;
+    --accent: #c8f135;
+    --accent2: #ff6b35;
+    --text: #e8e8e8;
+    --muted: #666;
+    --border: #222;
+  }
+
+- { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+background: var(–bg);
+color: var(–text);
+font-family: ‘Syne’, sans-serif;
+min-height: 100vh;
+overflow-x: hidden;
+}
+
+.noise {
+position: fixed; inset: 0; pointer-events: none; z-index: 0;
+opacity: 0.03;
+background-image: url(“data:image/svg+xml,%3Csvg viewBox=‘0 0 256 256’ xmlns=‘http://www.w3.org/2000/svg’%3E%3Cfilter id=‘noise’%3E%3CfeTurbulence type=‘fractalNoise’ baseFrequency=‘0.9’ numOctaves=‘4’ stitchTiles=‘stitch’/%3E%3C/filter%3E%3Crect width=‘100%25’ height=‘100%25’ filter=‘url(%23noise)’/%3E%3C/svg%3E”);
+}
+
+.container {
+max-width: 960px;
+margin: 0 auto;
+padding: 40px 20px 80px;
+position: relative; z-index: 1;
+}
+
+header {
+border-bottom: 1px solid var(–border);
+padding-bottom: 32px;
+margin-bottom: 48px;
+}
+
+.tag {
+font-family: ‘Space Mono’, monospace;
+font-size: 11px;
+color: var(–accent);
+letter-spacing: 3px;
+text-transform: uppercase;
+margin-bottom: 12px;
+}
+
+h1 {
+font-size: clamp(2rem, 6vw, 3.5rem);
+font-weight: 800;
+line-height: 1;
+letter-spacing: -2px;
+}
+
+h1 span { color: var(–accent); }
+
+.subtitle {
+margin-top: 12px;
+color: var(–muted);
+font-size: 14px;
+font-family: ‘Space Mono’, monospace;
+}
+
+.metrics-row {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 12px;
+margin-bottom: 48px;
+}
+
+.metric {
+background: var(–surface);
+border: 1px solid var(–border);
+padding: 20px;
+border-radius: 4px;
+}
+
+.metric-label {
+font-family: ‘Space Mono’, monospace;
+font-size: 10px;
+color: var(–muted);
+letter-spacing: 2px;
+text-transform: uppercase;
+margin-bottom: 6px;
+}
+
+.metric-value {
+font-size: 1.4rem;
+font-weight: 800;
+color: var(–accent);
+}
+
+/* TABS */
+.tabs {
+display: flex;
+gap: 2px;
+margin-bottom: 32px;
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 4px;
+padding: 4px;
+}
+
+.tab-btn {
+flex: 1;
+padding: 10px 8px;
+background: transparent;
+border: none;
+color: var(–muted);
+font-family: ‘Space Mono’, monospace;
+font-size: 11px;
+letter-spacing: 1px;
+text-transform: uppercase;
+cursor: pointer;
+border-radius: 2px;
+transition: all 0.2s;
+}
+
+.tab-btn.active {
+background: var(–accent);
+color: #000;
+font-weight: 700;
+}
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* DAY CARD */
+.day-card {
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 4px;
+margin-bottom: 16px;
+overflow: hidden;
+transition: border-color 0.2s;
+}
+
+.day-card:hover { border-color: var(–accent); }
+
+.day-header {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 16px 20px;
+cursor: pointer;
+user-select: none;
+}
+
+.day-left { display: flex; align-items: center; gap: 16px; }
+
+.day-num {
+font-family: ‘Space Mono’, monospace;
+font-size: 11px;
+color: var(–muted);
+min-width: 28px;
+}
+
+.day-name {
+font-size: 1rem;
+font-weight: 800;
+letter-spacing: -0.5px;
+}
+
+.day-badge {
+font-family: ‘Space Mono’, monospace;
+font-size: 10px;
+padding: 3px 8px;
+border-radius: 2px;
+letter-spacing: 1px;
+text-transform: uppercase;
+}
+
+.badge-push { background: #ff6b3520; color: var(–accent2); border: 1px solid #ff6b3540; }
+.badge-pull { background: #c8f13520; color: var(–accent); border: 1px solid #c8f13540; }
+.badge-legs { background: #a78bfa20; color: #a78bfa; border: 1px solid #a78bfa40; }
+.badge-hiit { background: #f59e0b20; color: #f59e0b; border: 1px solid #f59e0b40; }
+.badge-rest { background: #33333340; color: var(–muted); border: 1px solid var(–border); }
+
+.chevron {
+font-size: 12px;
+color: var(–muted);
+transition: transform 0.2s;
+}
+
+.day-card.open .chevron { transform: rotate(180deg); }
+
+.day-body {display: none;
+border-top: 1px solid var(–border);
+}
+
+.day-card.open .day-body { display: grid; grid-template-columns: 1fr 1fr; }
+
+@media (max-width: 600px) {
+.day-card.open .day-body { grid-template-columns: 1fr; }
+.metrics-row { grid-template-columns: 1fr; }
+}
+
+.section {
+padding: 20px;
+}
+
+.section + .section {
+border-left: 1px solid var(–border);
+}
+
+@media (max-width: 600px) {
+.section + .section { border-left: none; border-top: 1px solid var(–border); }
+}
+
+.section-title {
+font-family: ‘Space Mono’, monospace;
+font-size: 10px;
+letter-spacing: 2px;
+text-transform: uppercase;
+color: var(–muted);
+margin-bottom: 14px;
+}
+
+.exercise-item {
+display: flex;
+justify-content: space-between;
+align-items: flex-start;
+padding: 8px 0;
+border-bottom: 1px solid #1a1a1a;
+gap: 12px;
+}
+
+.exercise-item:last-child { border-bottom: none; }
+
+.exercise-name {
+font-size: 13px;
+font-weight: 600;
+line-height: 1.3;
+}
+
+.exercise-sets {
+font-family: ‘Space Mono’, monospace;
+font-size: 11px;
+color: var(–accent);
+white-space: nowrap;
+flex-shrink: 0;
+}
+
+.meal-item {
+padding: 8px 0;
+border-bottom: 1px solid #1a1a1a;
+}
+
+.meal-item:last-child { border-bottom: none; }
+
+.meal-time {
+font-family: ‘Space Mono’, monospace;
+font-size: 10px;
+color: var(–accent2);
+margin-bottom: 3px;
+}
+
+.meal-desc {
+font-size: 13px;
+line-height: 1.5;
+color: var(–text);
+}
+
+/* NUTRITION TAB */
+.nutrition-grid {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 16px;
+margin-bottom: 24px;
+}
+
+@media (max-width: 600px) { .nutrition-grid { grid-template-columns: 1fr; } }
+
+.nutrition-card {
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 4px;
+padding: 20px;
+}
+
+.nutrition-card h3 {
+font-size: 13px;
+font-weight: 800;
+margin-bottom: 12px;
+color: var(–accent);
+letter-spacing: -0.3px;
+}
+
+.nutrition-card ul {
+list-style: none;
+}
+
+.nutrition-card ul li {
+font-size: 13px;
+padding: 5px 0;
+border-bottom: 1px solid #1a1a1a;
+color: var(–text);
+display: flex;
+gap: 8px;
+line-height: 1.4;
+}
+
+.nutrition-card ul li:last-child { border-bottom: none; }
+
+.nutrition-card ul li::before {
+content: “—”;
+color: var(–accent);
+flex-shrink: 0;
+font-family: ‘Space Mono’, monospace;
+font-size: 11px;
+}
+
+/* HABITS TAB */
+.habits-grid {
+display: grid;
+grid-template-columns: repeat(2, 1fr);
+gap: 16px;
+}
+
+@media (max-width: 600px) { .habits-grid { grid-template-columns: 1fr; } }
+
+.habit-card {
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 4px;
+padding: 20px;
+}
+
+.habit-card h3 {
+font-size: 13px;
+font-weight: 800;
+color: var(–accent);
+margin-bottom: 12px;
+letter-spacing: -0.3px;
+}
+
+.habit-item {
+display: flex;
+gap: 10px;
+padding: 7px 0;
+border-bottom: 1px solid #1a1a1a;
+font-size: 13px;
+line-height: 1.4;
+}
+
+.habit-item:last-child { border-bottom: none; }
+
+.habit-time {
+font-family: ‘Space Mono’, monospace;
+font-size: 10px;
+color: var(–accent2);
+min-width: 42px;
+padding-top: 2px;
+}
+
+.full-card {
+grid-column: 1 / -1;
+}
+
+.note-box {
+background: #c8f13510;
+border: 1px solid #c8f13530;
+border-radius: 4px;
+padding: 16px 20px;
+margin-top: 24px;
+font-size: 13px;
+font-family: ‘Space Mono’, monospace;
+color: var(–accent);
+line-height: 1.7;
+}
+
+.note-box strong {
+display: block;
+margin-bottom: 6px;
+font-size: 10px;
+letter-spacing: 2px;
+opacity: 0.7;
+}
+</style>
+
+</head>
+<body>
+<div class="noise"></div>
+<div class="container">
+
+  <header>
+    <div class="tag">// Plan Semanal v1.0</div>
+    <h1>RECOMPOSICION<br><span>CORPORAL</span></h1>
+    <p class="subtitle">Gimnasio completo &nbsp;|&nbsp; 60-90 min/sesion &nbsp;|&nbsp; Push-Pull-Legs + HIIT</p>
+  </header>
+
+  <div class="metrics-row">
+    <div class="metric">
+      <div class="metric-label">Protocolo</div>
+      <div class="metric-value">PPL 2x</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Deficit cal.</div>
+      <div class="metric-value">~300 kcal</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Proteina diana</div>
+      <div class="metric-value">2g / kg</div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+
+  <div class="tabs"><button class="tab-btn active" onclick="switchTab('entreno')">Entreno</button>
+    <button class="tab-btn" onclick="switchTab('nutricion')">Nutricion</button>
+    <button class="tab-btn" onclick="switchTab('habitos')">Habitos</button>
+  </div>
+
+  <!-- TAB ENTRENO -->
+
+  <div id="tab-entreno" class="tab-content active">
+<!-- LUNES -->
+<div class="day-card" onclick="toggleDay(this)">
+  <div class="day-header">
+    <div class="day-left">
+      <span class="day-num">L</span>
+      <span class="day-name">Lunes</span>
+      <span class="day-badge badge-push">Push — Pecho / Hombros / Triceps</span>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="day-body">
+    <div class="section">
+      <div class="section-title">Ejercicios</div>
+      <div class="exercise-item"><span class="exercise-name">Press banca plano con barra</span><span class="exercise-sets">4x6-8</span></div>
+      <div class="exercise-item"><span class="exercise-name">Press inclinado con mancuernas</span><span class="exercise-sets">3x10</span></div>
+      <div class="exercise-item"><span class="exercise-name">Press militar con barra de pie</span><span class="exercise-sets">4x8</span></div>
+      <div class="exercise-item"><span class="exercise-name">Elevaciones laterales (cable o mancuerna)</span><span class="exercise-sets">3x15</span></div>
+      <div class="exercise-item"><span class="exercise-name">Triceps en polea (cuerda)</span><span class="exercise-sets">3x12</span></div>
+      <div class="exercise-item"><span class="exercise-name">Fondos en paralelas lastrados</span><span class="exercise-sets">3x10</span></div>
+      <div class="exercise-item"><span class="exercise-name">Cardio LISS post-sesion</span><span class="exercise-sets">20 min</span></div>
+    </div>
+    <div class="section">
+      <div class="section-title">Comidas del dia</div>
+      <div class="meal-item"><div class="meal-time">06:30</div><div class="meal-desc">Cafe negro sin azucar + 1 vaso agua con sal de mar (electrolitos)</div></div>
+      <div class="meal-item"><div class="meal-time">08:00</div><div class="meal-desc">3 huevos enteros + 2 claras revueltos con espinaca y tomate. 1 rebanada pan integral</div></div>
+      <div class="meal-item"><div class="meal-time">12:30</div><div class="meal-desc">150g pechuga de pollo a la plancha + arroz integral 80g en crudo + ensalada verde grande con aceite de oliva</div></div>
+      <div class="meal-item"><div class="meal-time">16:00</div><div class="meal-desc">Pre-entreno: platano + 30g proteina en polvo (whey) con agua</div></div>
+      <div class="meal-item"><div class="meal-time">19:30</div><div class="meal-desc">Post-entreno: 150g salmon al horno + brocoli al vapor + 60g camote/batata</div></div>
+      <div class="meal-item"><div class="meal-time">22:00</div><div class="meal-desc">Opcional: 150g yogur griego natural sin azucar + nueces</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MARTES -->
+<div class="day-card" onclick="toggleDay(this)">
+  <div class="day-header">
+    <div class="day-left">
+      <span class="day-num">M</span>
+      <span class="day-name">Martes</span>
+      <span class="day-badge badge-pull">Pull — Espalda / Biceps</span>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="day-body">
+    <div class="section">
+      <div class="section-title">Ejercicios</div>
+      <div class="exercise-item"><span class="exercise-name">Peso muerto convencional</span><span class="exercise-sets">4x5</span></div>
+      <div class="exercise-item"><span class="exercise-name">Dominadas con agarre prono</span><span class="exercise-sets">4x max</span></div>
+      <div class="exercise-item"><span class="exercise-name">Remo con barra inclinado</span><span class="exercise-sets">4x8</span></div>
+      <div class="exercise-item"><span class="exercise-name">Jalones al pecho (polea alta)</span><span class="exercise-sets">3x12</span></div>
+      <div class="exercise-item"><span class="exercise-name">Curl biceps con barra recta</span><span class="exercise-sets">3x10</span></div><div class="exercise-item"><span class="exercise-name">Curl martillo mancuernas</span><span class="exercise-sets">3x12</span></div>
+      <div class="exercise-item"><span class="exercise-name">Remo en cable sentado</span><span class="exercise-sets">3x12</span></div>
+    </div>
+    <div class="section">
+      <div class="section-title">Comidas del dia</div>
+      <div class="meal-item"><div class="meal-time">06:30</div><div class="meal-desc">Cafe negro + agua</div></div>
+      <div class="meal-item"><div class="meal-time">08:00</div><div class="meal-desc">Avena 60g con leche descremada + 1 scoop proteina mezclado + arandanos</div></div>
+      <div class="meal-item"><div class="meal-time">12:30</div><div class="meal-desc">150g atun en agua + lentejas 100g cocidas + ensalada mixta con limon</div></div>
+      <div class="meal-item"><div class="meal-time">16:00</div><div class="meal-desc">Pre-entreno: manzana + 30g almendras</div></div>
+      <div class="meal-item"><div class="meal-time">19:30</div><div class="meal-desc">Post-entreno: 200g pechuga de pavo a la plancha + espinacas salteadas + papa mediana cocida</div></div>
+      <div class="meal-item"><div class="meal-time">22:00</div><div class="meal-desc">Cottage cheese 150g o queso ricota bajo en grasa</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MIERCOLES -->
+<div class="day-card" onclick="toggleDay(this)">
+  <div class="day-header">
+    <div class="day-left">
+      <span class="day-num">X</span>
+      <span class="day-name">Miercoles</span>
+      <span class="day-badge badge-legs">Legs — Cuadriceps / Posterior / Gluteos</span>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="day-body">
+    <div class="section">
+      <div class="section-title">Ejercicios</div>
+      <div class="exercise-item"><span class="exercise-name">Sentadilla con barra (back squat)</span><span class="exercise-sets">5x5</span></div>
+      <div class="exercise-item"><span class="exercise-name">Prensa de piernas</span><span class="exercise-sets">4x10</span></div>
+      <div class="exercise-item"><span class="exercise-name">Zancadas con mancuernas caminando</span><span class="exercise-sets">3x12 c/u</span></div>
+      <div class="exercise-item"><span class="exercise-name">Romanian deadlift (RDL)</span><span class="exercise-sets">4x10</span></div>
+      <div class="exercise-item"><span class="exercise-name">Curl de femoral en maquina</span><span class="exercise-sets">3x12</span></div>
+      <div class="exercise-item"><span class="exercise-name">Elevaciones de gemelos de pie</span><span class="exercise-sets">4x20</span></div>
+      <div class="exercise-item"><span class="exercise-name">Cardio LISS post-sesion</span><span class="exercise-sets">15 min</span></div>
+    </div>
+    <div class="section">
+      <div class="section-title">Comidas del dia</div>
+      <div class="meal-item"><div class="meal-time">06:30</div><div class="meal-desc">Cafe + agua + electrolitos</div></div>
+      <div class="meal-item"><div class="meal-time">08:00</div><div class="meal-desc">Omelette 3 huevos + jamon serrano + tomate + aguacate 1/4</div></div>
+      <div class="meal-item"><div class="meal-time">12:30</div><div class="meal-desc">150g res magra a la plancha + quinoa 80g cocida + vegetales asados (zapallo, pimiento, cebolla)</div></div>
+      <div class="meal-item"><div class="meal-time">16:00</div><div class="meal-desc">Pre-entreno (dia fuerte): arroz integral 50g + whey 30g. Debe ser 90 min antes</div></div>
+      <div class="meal-item"><div class="meal-time">19:30</div><div class="meal-desc">Post-entreno: 150g pollo + arroz blanco 80g (dia de piernas = mas carbos). Ensalada</div></div>
+      <div class="meal-item"><div class="meal-time">22:00</div><div class="meal-desc">Yogur griego + semillas de chia + canela</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- JUEVES -->
+<div class="day-card" onclick="toggleDay(this)">
+  <div class="day-header">
+    <div class="day-left">
+      <span class="day-num">J</span>
+      <span class="day-name">Jueves</span><span class="day-badge badge-hiit">HIIT + Core</span>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="day-body">
+    <div class="section">
+      <div class="section-title">Protocolo HIIT (30 min total)</div>
+      <div class="exercise-item"><span class="exercise-name">Calentamiento trote suave</span><span class="exercise-sets">5 min</span></div>
+      <div class="exercise-item"><span class="exercise-name">Sprint al 90% / trote recuperacion (20s / 40s)</span><span class="exercise-sets">x10 rondas</span></div>
+      <div class="exercise-item"><span class="exercise-name">Vuelta a la calma caminata</span><span class="exercise-sets">5 min</span></div>
+      <div class="exercise-item"><span class="exercise-name">Plancha frontal</span><span class="exercise-sets">3x60s</span></div>
+      <div class="exercise-item"><span class="exercise-name">Rueda abdominal (ab wheel)</span><span class="exercise-sets">3x10</span></div>
+      <div class="exercise-item"><span class="exercise-name">Elevacion de piernas colgado</span><span class="exercise-sets">3x15</span></div>
+      <div class="exercise-item"><span class="exercise-name">Pallof press en cable</span><span class="exercise-sets">3x12 c/l</span></div>
+    </div>
+    <div class="section">
+      <div class="section-title">Comidas del dia</div>
+      <div class="meal-item"><div class="meal-time">06:30</div><div class="meal-desc">Cafe + agua. Dia de menor carga de carbos</div></div>
+      <div class="meal-item"><div class="meal-time">08:00</div><div class="meal-desc">Huevos revueltos 3 enteros + aguacate 1/2 + tomate. Sin pan (dia low-carb)</div></div>
+      <div class="meal-item"><div class="meal-time">12:30</div><div class="meal-desc">150g salmon + ensalada grande con aceite de oliva + aguacate. Minimos carbos</div></div>
+      <div class="meal-item"><div class="meal-time">16:00</div><div class="meal-desc">Pre-HIIT: platano pequeno + cafe negro (cafeina potencia el HIIT)</div></div>
+      <div class="meal-item"><div class="meal-time">19:00</div><div class="meal-desc">Post-HIIT: proteina + batata mediana. Recuperacion rapida</div></div>
+      <div class="meal-item"><div class="meal-time">22:00</div><div class="meal-desc">Queso cottage + frutos rojos</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- VIERNES -->
+<div class="day-card" onclick="toggleDay(this)">
+  <div class="day-header">
+    <div class="day-left">
+      <span class="day-num">V</span>
+      <span class="day-name">Viernes</span>
+      <span class="day-badge badge-push">Push 2 — Fuerza/Volumen</span>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="day-body">
+    <div class="section">
+      <div class="section-title">Ejercicios</div>
+      <div class="exercise-item"><span class="exercise-name">Press banca inclinado con barra</span><span class="exercise-sets">4x8</span></div>
+      <div class="exercise-item"><span class="exercise-name">Aperturas en cable cruzado</span><span class="exercise-sets">4x15</span></div>
+      <div class="exercise-item"><span class="exercise-name">Press Arnold sentado</span><span class="exercise-sets">4x10</span></div>
+      <div class="exercise-item"><span class="exercise-name">Elevaciones laterales en maquina</span><span class="exercise-sets">3x15</span></div>
+      <div class="exercise-item"><span class="exercise-name">Triceps frances (skull crusher)</span><span class="exercise-sets">3x10</span></div>
+      <div class="exercise-item"><span class="exercise-name">Kickback triceps en polea</span><span class="exercise-sets">3x15</span></div>
+      <div class="exercise-item"><span class="exercise-name">Cardio LISS</span><span class="exercise-sets">20 min</span></div>
+    </div>
+    <div class="section">
+      <div class="section-title">Comidas del dia</div>
+      <div class="meal-item"><div class="meal-time">06:30</div><div class="meal-desc">Cafe + agua</div></div>
+      <div class="meal-item"><div class="meal-time">08:00</div><div class="meal-desc">Avena 70g + proteina en polvo + mantequilla de mani 1 cda + platano</div></div><div class="meal-item"><div class="meal-time">12:30</div><div class="meal-desc">200g pechuga pollo + pasta integral 80g en crudo + salsa de tomate natural + ensalada</div></div>
+      <div class="meal-item"><div class="meal-time">16:00</div><div class="meal-desc">Pre-entreno: fruta + whey 30g</div></div>
+      <div class="meal-item"><div class="meal-time">19:30</div><div class="meal-desc">Post-entreno: 150g res magra + arroz integral + brocoli. Semana casi terminada, recargar</div></div>
+      <div class="meal-item"><div class="meal-time">22:00</div><div class="meal-desc">Yogur griego + nueces + canela</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SABADO -->
+<div class="day-card" onclick="toggleDay(this)">
+  <div class="day-header">
+    <div class="day-left">
+      <span class="day-num">S</span>
+      <span class="day-name">Sabado</span>
+      <span class="day-badge badge-pull">Pull 2 + Legs ligero</span>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="day-body">
+    <div class="section">
+      <div class="section-title">Ejercicios</div>
+      <div class="exercise-item"><span class="exercise-name">Dominadas supinas (chin-ups)</span><span class="exercise-sets">4x max</span></div>
+      <div class="exercise-item"><span class="exercise-name">Remo en maquina Hammer Strength</span><span class="exercise-sets">4x10</span></div>
+      <div class="exercise-item"><span class="exercise-name">Face pull con cuerda</span><span class="exercise-sets">3x15</span></div>
+      <div class="exercise-item"><span class="exercise-name">Curl inclinado mancuernas</span><span class="exercise-sets">3x12</span></div>
+      <div class="exercise-item"><span class="exercise-name">Hip thrust con barra (gluteos)</span><span class="exercise-sets">4x12</span></div>
+      <div class="exercise-item"><span class="exercise-name">Extension cuadriceps maquina</span><span class="exercise-sets">3x15</span></div>
+      <div class="exercise-item"><span class="exercise-name">Cardio LISS caminata inclinada</span><span class="exercise-sets">25 min</span></div>
+    </div>
+    <div class="section">
+      <div class="section-title">Comidas del dia — Refeed</div>
+      <div class="meal-item"><div class="meal-time">08:00</div><div class="meal-desc">Refeed moderado: avena grande + huevos + fruta. Aumentar carbos hoy 20% para restablecer leptina</div></div>
+      <div class="meal-item"><div class="meal-time">12:30</div><div class="meal-desc">150g pollo + arroz blanco 120g + vegetales. Comida de recarga post-semana</div></div>
+      <div class="meal-item"><div class="meal-time">16:00</div><div class="meal-desc">Pre-entreno: datiles + cafe</div></div>
+      <div class="meal-item"><div class="meal-time">19:30</div><div class="meal-desc">Cena libre controlada: si vas a comer fuera, prioriza proteina magra + vegetales. Evita frituras y alcohol</div></div>
+      <div class="meal-item"><div class="meal-time">22:00</div><div class="meal-desc">Proteina caseina (si tienes) o cottage cheese. Digestion lenta durante el sueno</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- DOMINGO -->
+<div class="day-card" onclick="toggleDay(this)">
+  <div class="day-header">
+    <div class="day-left">
+      <span class="day-num">D</span>
+      <span class="day-name">Domingo</span>
+      <span class="day-badge badge-rest">Recuperacion Activa</span>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="day-body">
+    <div class="section">
+      <div class="section-title">Actividad</div>
+      <div class="exercise-item"><span class="exercise-name">Caminata al aire libre</span><span class="exercise-sets">30-45 min</span></div>
+      <div class="exercise-item"><span class="exercise-name">Movilidad / stretching dinamico</span><span class="exercise-sets">20 min</span></div>
+      <div class="exercise-item"><span class="exercise-name">Foam roller (cuadriceps, IT band, espalda)</span><span class="exercise-sets">10 min</span></div><div class="exercise-item"><span class="exercise-name">Respiracion diafragmatica / meditacion</span><span class="exercise-sets">10 min</span></div>
+      <div class="exercise-item"><span class="exercise-name">Sin entreno con pesas — recuperacion completa del SNC</span><span class="exercise-sets">—</span></div>
+    </div>
+    <div class="section">
+      <div class="section-title">Comidas del dia — Bajo en carbos</div>
+      <div class="meal-item"><div class="meal-time">08:00</div><div class="meal-desc">Huevos + aguacate + cafe. Dia sin entreno = menos carbos necesarios</div></div>
+      <div class="meal-item"><div class="meal-time">13:00</div><div class="meal-desc">Almuerzo familiar o social: elegir carne a la plancha / pescado + ensalada. Sin culpa</div></div>
+      <div class="meal-item"><div class="meal-time">20:00</div><div class="meal-desc">Cena ligera: sopa de verduras + proteina magra. Preparar mentalmente la semana siguiente</div></div>
+    </div>
+  </div>
+</div>
+
+  </div>
+
+  <!-- TAB NUTRICION -->
+
+  <div id="tab-nutricion" class="tab-content">
+    <div class="nutrition-grid">
+      <div class="nutrition-card">
+        <h3>Proteinas prioritarias</h3>
+        <ul>
+          <li>Pechuga de pollo / pavo (150-200g por comida)</li>
+          <li>Salmon y atun (2-3 veces por semana, omega-3)</li>
+          <li>Huevos enteros (3-4 por dia + claras)</li>
+          <li>Res magra (cortes como lomo, 2x semana)</li>
+          <li>Whey post-entreno + caseina nocturna</li>
+          <li>Yogur griego natural sin azucar</li>
+          <li>Cottage cheese / queso ricota</li>
+        </ul>
+      </div>
+      <div class="nutrition-card">
+        <h3>Carbos estrategicos</h3>
+        <ul>
+          <li>Avena en dias de entreno pesado (manana)</li>
+          <li>Arroz integral / blanco post-entreno</li>
+          <li>Batata / camote (indice glucemico medio)</li>
+          <li>Platano pre-entreno (energia rapida)</li>
+          <li>Quinoa como alternativa al arroz</li>
+          <li>Frutas en la manana (fructosa = glucogeno hepatico)</li>
+          <li>REDUCIR carbos en dias de descanso</li>
+        </ul>
+      </div>
+      <div class="nutrition-card">
+        <h3>Grasas saludables</h3>
+        <ul>
+          <li>Aceite de oliva extra virgen (coccion suave y aderezos)</li>
+          <li>Aguacate (1/4 a 1/2 por dia)</li>
+          <li>Nueces y almendras (30g max, muy calorico)</li>
+          <li>Salmon / sardinas (omega-3 directo)</li>
+          <li>Semillas de chia y linaza</li>
+          <li>Mantequilla de mani natural (sin azucar)</li>
+        </ul>
+      </div>
+      <div class="nutrition-card">
+        <h3>Lo que debes eliminar</h3>
+        <ul>
+          <li>Azucar refinada y bebidas azucaradas</li>
+          <li>Harinas blancas / ultraprocesados</li>
+          <li>Aceites vegetales refinados (girasol, maiz, soja)</li>
+          <li>Alcohol — inhibe oxidacion de grasa hasta 36h</li>
+          <li>Jugos de fruta (fructosa sin fibra = pico insulinico)</li>
+          <li>Snacks de paquete / galletas / barras de cereal</li>
+        </ul>
+      </div>
+      <div class="nutrition-card full-card">
+        <h3>Timing nutricional clave</h3>
+        <ul>
+          <li>Pre-entreno (60-90 min antes): carbo de medio indice + proteina moderada. Ejemplo: avena + whey, o platano + yogur</li>
+          <li>Post-entreno (dentro de 60 min): whey de rapida absorcion + carbo simple para resintetizar glucogeno. Ventana anabolica real pero no dramatica</li>
+          <li>Antes de dormir: proteina de lenta digestion (caseina, cottage, huevos). Estimula MPS nocturna</li>
+          <li>Dias de descanso: reducir carbos 30-40%, mantener proteina igual. El cuerpo necesita menos glucogeno si no entrena</li>
+          <li>Hidratacion: 35ml por kg de peso corporal. Mas 500ml por hora de entreno intenso</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB HABITOS -->
+
+  <div id="tab-habitos" class="tab-content">
+    <div class="habits-grid">
+      <div class="habit-card">
+        <h3>Rutina manana</h3><div class="habit-item"><span class="habit-time">06:00</span><span>Despertar. Sin snooze. Luz natural inmediata — regula cortisol matutino y ritmo circadiano</span></div>
+        <div class="habit-item"><span class="habit-time">06:10</span><span>250ml agua con pizca de sal de mar + exprimir limon. Rehidratacion y electrolitos post-sueno</span></div>
+        <div class="habit-item"><span class="habit-time">06:20</span><span>Cafe negro. Sin azucar ni leche. Potencia oxidacion de grasa en ayunas si no desayunas inmediatamente</span></div>
+        <div class="habit-item"><span class="habit-time">06:30</span><span>10 min de movilidad o respiracion. Activa sistema nervioso sin elevar cortisol excesivo</span></div>
+        <div class="habit-item"><span class="habit-time">07:00</span><span>No revisar redes ni noticias los primeros 30 min. Protege el estado mental base del dia</span></div>
+      </div>
+      <div class="habit-card">
+        <h3>Sueno — Factor mas subestimado</h3>
+        <div class="habit-item"><span class="habit-time">21:30</span><span>Bajar luz artificial en casa. Luz azul suprime melatonina. Usa modo nocturno en dispositivos</span></div>
+        <div class="habit-item"><span class="habit-time">22:00</span><span>Ultima comida del dia. Preferiblemente proteina lenta. Evitar carbos altos en esta hora</span></div>
+        <div class="habit-item"><span class="habit-time">22:30</span><span>Sin pantallas. Leer libro fisico, podcast tranquilo o stretching pasivo</span></div>
+        <div class="habit-item"><span class="habit-time">23:00</span><span>Objetivo: 7-8h de sueno profundo. Durante el sueno: pico de GH, reparacion muscular, regulacion de leptina y grelina</span></div>
+        <div class="habit-item"><span class="habit-time">——</span><span>Cuarto frio (18-20C) y oscuro. Mejora calidad de sueno de forma medible</span></div>
+      </div>
+      <div class="habit-card">
+        <h3>Estres y cortisol</h3>
+        <div class="habit-item"><span class="habit-time">Diario</span><span>Cortisol cronicamente alto = deposito de grasa visceral + degradacion muscular. Administrarlo es parte del plan</span></div>
+        <div class="habit-item"><span class="habit-time">Diario</span><span>10 min de respiracion 4-7-8 o box breathing. Activa nervio vago y baja cortisol mesurable</span></div>
+        <div class="habit-item"><span class="habit-time">Semanal</span><span>No entrenar si llevas 2 noches con menos de 6h de sueno. El entrenamiento en ese estado es contraproducente</span></div>
+        <div class="habit-item"><span class="habit-time">Semanal</span><span>Dia de descanso total (domingo) no es opcional. El SNC necesita recuperarse igual que el musculo</span></div>
+      </div>
+      <div class="habit-card">
+        <h3>Suplementacion basica</h3>
+        <div class="habit-item"><span class="habit-time">Manana</span><span>Vitamina D3 (2000-5000 UI) + K2. Critica para testosterona, inmunidad y metabolismo oseo</span></div>
+        <div class="habit-item"><span class="habit-time">Manana</span><span>Omega-3 (EPA+DHA 2-3g). Reduce inflamacion, mejora sensibilidad a insulina</span></div>
+        <div class="habit-item"><span class="habit-time">Entreno</span><span>Creatina monohidrato 5g diarios. El suplemento mas respaldado por ciencia para fuerza y recomposicion</span></div>
+        <div class="habit-item"><span class="habit-time">Noche</span><span>Magnesio glicinato 300-400mg. Mejora sueno, reduce cortisol, participa en 300+ reacciones enzimaticas</span></div>
+        <div class="habit-item"><span class="habit-time">Entreno</span><span>Cafeina 3mg/kg pre-HIIT o sesiones duras. Potencia rendimiento y oxidacion de grasa</span></div>
+      </div>
+      <div class="habit-card full-card">
+        <h3>Seguimiento y ajuste — Mentalidad de sistema</h3>
+        <div class="habit-item"><span class="habit-time">Semanal</span><span>Pesarte siempre en las mismas condiciones: manana, ayunas, despues de ir al bano. El peso diario fluctua 1-3kg por agua, glucogeno e intestino. Lo que importa es la tendencia de 3-4 semanas</span></div><div class="habit-item"><span class="habit-time">Mensual</span><span>Medir perimetros (cintura, cadera, brazo, muslo) mas que el peso. En recomposicion puedes no bajar de peso y aun asi estar cambiando composicion corporal</span></div>
+        <div class="habit-item"><span class="habit-time">Ajuste</span><span>Si en 3 semanas no hay cambio en medidas NI en fuerza, reducir 100-150 kcal o agregar 1 sesion de cardio. Cambios pequenos y sostenidos, no dramáticos</span></div>
+        <div class="habit-item"><span class="habit-time">Mental</span><span>La consistencia del 80% sostenida en el tiempo supera la perfeccion del 100% por 2 semanas. Un mal dia no arruina el plan. Lo que lo arruina es abandonar despues del mal dia</span></div>
+      </div>
+    </div>
+<div class="note-box">
+  <strong>// NOTA IMPORTANTE</strong>
+  Este plan asume un adulto sano sin patologias. Los macros y calorias exactos dependen de tu peso, talla y nivel de actividad real. Calcula tu TDEE y aplica un deficit de 300-400 kcal para recomposicion sin sacrificar rendimiento. Si tienes dudas sobre salud metabolica especifica, consulta con un medico o nutricionista deportivo.
+</div>
+
+  </div>
+
+</div>
+
+<script>
+function toggleDay(card) {
+  card.classList.toggle('open');
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+
+</body>
+</html>
